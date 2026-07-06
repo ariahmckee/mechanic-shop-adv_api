@@ -26,7 +26,8 @@ class Customer(Base):
     password: Mapped[str] = mapped_column(db.String(100), nullable=False)
     
     
-    tickets: Mapped[List['Ticket']] = db.relationship(back_populates='customer')
+    # tickets: Mapped[List['Ticket']] = db.relationship(back_populates='customer')
+    tickets: Mapped[List['Ticket']] = db.relationship(back_populates='customer', cascade="all, delete")
 
 ticket_mechanic = db.Table(
     'ticket_mechanic',
@@ -42,7 +43,8 @@ class Ticket(Base):
     vin: Mapped[str] = mapped_column(db.String(255),nullable=False)
     ticket_date: Mapped[date] = mapped_column(db.Date)
     ticket_desc: Mapped[str]= mapped_column(db.String(255),nullable=False)
-    customer_id: Mapped[int] = mapped_column(db.ForeignKey('customers.id'))
+    # customer_id: Mapped[int] = mapped_column(db.ForeignKey('customers.id'))
+    customer_id: Mapped[int] = mapped_column(db.ForeignKey('customers.id'), nullable=False)
     
     customer: Mapped['Customer'] = db.relationship(back_populates='tickets')   # <---- I think this needs to be 'tickets' to match the relationship attribute in Customer class(?) (lesson had it as singular here)
     mechanics: Mapped[List['Mechanic']] = db.relationship(secondary=ticket_mechanic, back_populates='tickets')

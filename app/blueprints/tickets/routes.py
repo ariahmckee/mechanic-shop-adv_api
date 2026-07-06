@@ -3,7 +3,7 @@ from flask import jsonify, request
 from marshmallow import ValidationError
 from app.models import Customer, Mechanic, Ticket, db
 from app.extensions import limiter, cache
-from .schemas import ticket_schema, tickets_schema
+from .schemas import ticket_schema, tickets_schema, return_ticket_schema, edit_ticket_schema
 from . import tickets_bp
 from app.utils.util import token_required
 
@@ -38,7 +38,7 @@ def get_tickets(customer_id):
     
     return tickets_schema.jsonify(tickets)
 
-# ASSIGN MECHANIC TO TICKET
+# ASSIGN MECHANIC TO TICKET <----------------- THIS ROUTE IS DEPRECATED BY THE NEW add_mechanic and remove_mechanic ROUTES AND WILL NEED TO BE REMOVED
 @tickets_bp.route("/<int:ticket_id>/assign-mechanic/<int:mechanic_id>", methods=['PUT'])
 @limiter.limit("30 per hour")
 def assign_mechanic(ticket_id, mechanic_id):
@@ -60,7 +60,44 @@ def assign_mechanic(ticket_id, mechanic_id):
         "message": f"Mechanic id: {mechanic_id}, assigned to ticket id: {ticket_id}."
     }), 200
 
-# REMOVE MECHANIC FROM TICKET
+# EDIT MECHANIC(S) ASSOCIATED TO TICKET
+@tickets_bp.route("/<int:ticket_id>/edit", methods=['PUT'])
+def edit_ticket(ticket_id):
+    try:
+        ticket_edits = edit_ticket_schema.load(request.json)
+    except ValidationError as e:
+        return jsonify(e.messages), 400
+    
+    
+    query = select(Ticket).where(Ticket.id == ticket_id)
+    ticket = db.session.execute(query).scalars().first()
+    if not ticket:
+        return jsonify({"error": "Ticket not found."}), 404
+    
+    for mechanic_id in ticket_edits['add_ids']:
+        query = select(Mechanic).where(Mechanic.id == mechanic_id)
+        mechanic = db.session.execute(query).scalars().first()
+        
+        if mechanic and mechanic not in ticket.mechanics:
+            ticket.mechanics.append(mechanic)
+            
+    for mechanic_id in ticket_edits['remove_ids']:
+        query = select(Mechanic).where(Mechanic.id == mechanic_id)
+        mechanic = db.session.execute(query).scalars().first()
+        
+        if mechanic and mechanic in ticket.mechanics:
+            ticket.mechanics.remove(mechanic)
+            
+    db.session.commit()
+    return return_ticket_schema.jsonify(ticket)
+    
+    
+    
+    
+    
+    
+
+# REMOVE MECHANIC FROM TICKET <----------------- THIS ROUTE IS DEPRECATED BY THE NEW add_mechanic and remove_mechanic ROUTES AND WILL NEED TO BE REMOVED
 @tickets_bp.route("/<int:ticket_id>/remove-mechanic/<int:mechanic_id>", methods=['PUT'])
 @limiter.limit("10 per hour")
 def remove_mechanic(ticket_id, mechanic_id):
