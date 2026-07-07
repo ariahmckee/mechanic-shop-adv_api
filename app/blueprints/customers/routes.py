@@ -64,16 +64,18 @@ def create_customer():
 # @cache.cached(timeout=60) <------ Removing after adding pagination
 def get_customers(): 
     try:
-        page = int(request.args.get('page'))
-        per_page = int(request.args.get('per_page'))
-        query = select(Customer)
-        customers = db.paginate(query, page=page, per_page=per_page) 
-        return customers_schema.jsonify(customers), 200
-    except:
-        query = select(Customer)
-        customers = db.session.execute(query).scalars().all() 
-     
-    return customers_schema.jsonify(customers), 200
+        page = int(request.args.get('page', 1))
+        per_page = int(request.args.get('per_page', 10))
+    except ValueError:
+        return jsonify({"error": "page and per_page must be integers."}), 400
+    
+    if page < 1 or per_page < 1:
+        return jsonify({"error": "page and per_page must be positive integers."}), 400
+    
+    query = select(Customer)
+    customers = db.paginate(query, page=page, per_page=per_page, error_out=False)
+    
+    return customers_schema.jsonify(customers.items), 200
 
 # GET SPECIFIC CUSTOMER
 @customers_bp.route("/<int:customer_id>", methods=['GET'])

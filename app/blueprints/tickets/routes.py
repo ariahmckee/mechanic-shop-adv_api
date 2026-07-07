@@ -29,7 +29,7 @@ def create_ticket():
 
 # GET ALL TICKETS
 # This is now a route for the logged in customer to get all of their service tickets, rather than an employee getting them for a certain customer
-@tickets_bp.route("/", methods=['GET'])
+@tickets_bp.route("/my-tickets", methods=['GET'])
 @token_required
 @limiter.limit("50 per hour")
 def get_tickets(customer_id):
@@ -37,28 +37,6 @@ def get_tickets(customer_id):
     tickets = db.session.execute(query).scalars().all()
     
     return tickets_schema.jsonify(tickets)
-
-# ASSIGN MECHANIC TO TICKET <----------------- THIS ROUTE IS DEPRECATED BY THE NEW add_mechanic and remove_mechanic ROUTES AND WILL NEED TO BE REMOVED
-@tickets_bp.route("/<int:ticket_id>/assign-mechanic/<int:mechanic_id>", methods=['PUT'])
-@limiter.limit("30 per hour")
-def assign_mechanic(ticket_id, mechanic_id):
-    ticket = db.session.get(Ticket, ticket_id)
-    if not ticket:
-        return jsonify({"error": "Ticket not found."}), 404
-    
-    mechanic = db.session.get(Mechanic, mechanic_id)
-    if not mechanic:
-        return jsonify({"error": "Mechanic not found."}), 404
-    
-    if mechanic in ticket.mechanics:
-        return jsonify({"error": "Mechanic already assigned to this ticket."}), 400
-    
-    ticket.mechanics.append(mechanic)
-    db.session.commit()
-    
-    return jsonify({
-        "message": f"Mechanic id: {mechanic_id}, assigned to ticket id: {ticket_id}."
-    }), 200
 
 # EDIT MECHANIC(S) ASSOCIATED TO TICKET
 @tickets_bp.route("/<int:ticket_id>/edit", methods=['PUT'])
@@ -90,35 +68,6 @@ def edit_ticket(ticket_id):
             
     db.session.commit()
     return return_ticket_schema.jsonify(ticket)
-    
-    
-    
-    
-    
-    
-
-# REMOVE MECHANIC FROM TICKET <----------------- THIS ROUTE IS DEPRECATED BY THE NEW add_mechanic and remove_mechanic ROUTES AND WILL NEED TO BE REMOVED
-@tickets_bp.route("/<int:ticket_id>/remove-mechanic/<int:mechanic_id>", methods=['PUT'])
-@limiter.limit("10 per hour")
-def remove_mechanic(ticket_id, mechanic_id):
-    ticket = db.session.get(Ticket, ticket_id)
-    if not ticket:
-        return jsonify({"error": "Ticket not found."}), 404
-    
-    mechanic = db.session.get(Mechanic, mechanic_id)
-    if not mechanic:
-        return jsonify({"error": "Mechanic not found."}), 404
-    
-    if mechanic not in ticket.mechanics:
-        return jsonify({"error": "Mechanic is not assigned to this ticket."}), 400
-    
-    ticket.mechanics.remove(mechanic)
-    db.session.commit()
-    
-    return jsonify({
-        "message": f"Mechanic id: {mechanic_id}, removed from ticket id: {ticket_id}."
-    }), 200
-
 # GET SPECIFIC TICKET
 @tickets_bp.route("/<int:ticket_id>", methods=['GET'])
 @limiter.limit("60 per hour")

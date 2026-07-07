@@ -42,7 +42,7 @@
           "response": []
         },
         {
-          "name": "Get All Customers",
+          "name": "Get All Customers w/pagination",
           "protocolProfileBehavior": {
             "disableBodyPruning": true
           },
@@ -59,7 +59,7 @@
               "raw": ""
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/customers",
+              "raw": "http://127.0.0.1:5000/customers?page=1&per_page=10",
               "protocol": "http",
               "host": [
                 "127",
@@ -70,6 +70,16 @@
               "port": "5000",
               "path": [
                 "customers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
               ]
             }
           },
@@ -143,8 +153,50 @@
           "response": []
         },
         {
-          "name": "Delete Customer by ID",
+          "name": "Customer Login",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"dude6@email.com\",\n    \"password\": \"1234\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/customers/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "customers",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Logged In Customer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
             "header": [
               {
@@ -157,7 +209,7 @@
               "raw": ""
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/customers/3",
+              "raw": "http://127.0.0.1:5000/customers",
               "protocol": "http",
               "host": [
                 "127",
@@ -167,8 +219,7 @@
               ],
               "port": "5000",
               "path": [
-                "customers",
-                "3"
+                "customers"
               ]
             }
           },
@@ -211,7 +262,7 @@
           "response": []
         },
         {
-          "name": "Get All Mechanics",
+          "name": "Get All Mechanics w/pagination",
           "protocolProfileBehavior": {
             "disableBodyPruning": true
           },
@@ -342,6 +393,70 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get Most Active Mechanics",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/mechanics/experience",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "mechanics",
+                "experience"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Mechanics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5000/mechanics/search?name=Metz",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "mechanics",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Metz"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -361,40 +476,6 @@
             "body": {
               "mode": "raw",
               "raw": "{\n    \"ticket_date\": \"1900-10-10\",\n    \"ticket_desc\": \"Added NOS to the chair recline motor\",\n    \"vin\": \"ABCDEFGHIJKL1234567890\",\n    \"customer_id\": 1\n}"
-            },
-            "url": {
-              "raw": "http://127.0.0.1:5000/tickets",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "port": "5000",
-              "path": [
-                "tickets"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get All Tickets",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": ""
             },
             "url": {
               "raw": "http://127.0.0.1:5000/tickets",
@@ -460,7 +541,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"ticket_date\": \"2026-10-11\",\n    \"ticket_desc\": \"Removed the Flubber-injection\",\n    \"vin\": \"ZZZZZZZZZZZ99999999999\",\n    \"customer_id\": 2\n}"
+              "raw": "{\n    \"ticket_date\": \"2026-10-11\",\n    \"ticket_desc\": \"Removed the Flubber-injection\",\n    \"vin\": \"ZZZZZZZZZZZ99999999991\",\n    \"customer_id\": 2\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/tickets/2",
@@ -477,76 +558,6 @@
                 "2"
               ]
             }
-          },
-          "response": []
-        },
-        {
-          "name": "Assign Mechanic to Ticket",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
-            "url": {
-              "raw": "http://127.0.0.1:5000/tickets/1/assign-mechanic/1",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "port": "5000",
-              "path": [
-                "tickets",
-                "1",
-                "assign-mechanic",
-                "1"
-              ]
-            },
-            "description": "/-<-ticket_id->-/assign-mechanic/-<-mechanic_id->-"
-          },
-          "response": []
-        },
-        {
-          "name": "Remove Mechanic from Ticket",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
-            "url": {
-              "raw": "http://127.0.0.1:5000/tickets/1/remove-mechanic/1",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "port": "5000",
-              "path": [
-                "tickets",
-                "1",
-                "remove-mechanic",
-                "1"
-              ]
-            },
-            "description": "/-<-ticket_id->-/remove-mechanic/-<-mechanic_id->-"
           },
           "response": []
         },
@@ -577,6 +588,94 @@
               "path": [
                 "tickets",
                 "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Customer's Tickets",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/tickets/my-tickets",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "tickets",
+                "my-tickets"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit Mechanic(s) Assoc. to Ticket",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"add_ids\": [3],\n    \"remove_ids\": [1]\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/tickets/1/edit",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "tickets",
+                "1",
+                "edit"
               ]
             }
           },
