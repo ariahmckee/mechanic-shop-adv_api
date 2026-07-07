@@ -242,7 +242,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"greasey@email.com\",\n    \"name\": \"Metzger\",\n    \"phone\": 1111111110,\n    \"salary\": 10\n}"
+              "raw": "{\n    \"email\": \"greasey@email.com\",\n    \"name\": \"Metzger\",\n    \"phone\": 1111111110,\n    \"password\": \"1234\",\n    \"salary\": 10\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/mechanics",
@@ -256,6 +256,38 @@
               "port": "5000",
               "path": [
                 "mechanics"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mechanic Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"greasey@email.com\",\n    \"password\": \"1234\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/mechanics/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "mechanics",
+                "login"
               ]
             }
           },
@@ -333,6 +365,16 @@
         {
           "name": "Update Mechanic by ID",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [
               {
@@ -342,7 +384,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"monkeywrench@email.com\",\n    \"name\": \"Gino\",\n    \"phone\": 1111111111,\n    \"salary\": 1.0\n}"
+              "raw": "{\n    \"email\": \"monkeywrench@email.com\",\n    \"name\": \"Gino\",\n    \"phone\": 1111111111,\n    \"password\": \"1234\",\n    \"salary\": 1.0\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/mechanics/2",
@@ -365,6 +407,16 @@
         {
           "name": "Delete Mechanic by ID",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
             "header": [
               {

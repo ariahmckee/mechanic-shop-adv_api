@@ -56,6 +56,7 @@ class Mechanic(Base):
     name: Mapped[str] = mapped_column(db.String(255), nullable=False)
     email: Mapped[str] = mapped_column(db.String(360), nullable=False, unique=True)
     phone: Mapped[int] = mapped_column(nullable=False, unique=True)
+    password: Mapped[str] = mapped_column(db.String(100), nullable=False)
     salary: Mapped[float]
     
     tickets: Mapped[List['Ticket']] = db.relationship(secondary=ticket_mechanic, back_populates='mechanics')

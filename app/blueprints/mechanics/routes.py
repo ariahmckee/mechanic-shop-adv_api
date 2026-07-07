@@ -1,13 +1,36 @@
-from flask_sqlalchemy import query
-from rich import pager
 from sqlalchemy import select
 from flask import jsonify, request
 from marshmallow import ValidationError
 from app.models import Mechanic, db
 from app.extensions import limiter, cache
-from .schemas import mechanic_schema, mechanics_schema
+from .schemas import mechanic_schema, mechanics_schema, mechanic_login_schema
 from . import mechanics_bp
-from app.blueprints import mechanics
+from app.utils.util import encode_mechanic_token, mechanic_token_required
+
+# MECHANIC LOGIN
+@mechanics_bp.route("/login", methods=['POST'])
+def login():
+    try:
+        credentials = mechanic_login_schema.load(request.get_json() or {})
+        email = credentials['email']
+        password = credentials['password']
+    except ValidationError as e:
+        return jsonify(e.messages), 400
+        
+    query = select(Mechanic).where(Mechanic.email == email)
+    mechanic = db.session.execute(query).scalar_one_or_none()
+    
+    if mechanic and mechanic.password == password:
+        auth_token = encode_mechanic_token(mechanic.id)
+        
+        response = {
+            "status": "success",
+            "message": "Successfully Logged In",
+            "auth_token": auth_token
+        }
+        return jsonify(response), 200
+    
+    return jsonify({'message': 'Invalid email or password'}), 401
 
 # CREATE NEW MECHANIC
 @mechanics_bp.route("/", methods=['POST'])
@@ -66,12 +89,16 @@ def get_mechanic(mechanic_id):
 
 # UPDATE SPECIFIC MECHANIC
 @mechanics_bp.route("/<int:mechanic_id>", methods=['PUT'])
+@mechanic_token_required
 @limiter.limit("20 per hour")
-def update_mechanic(mechanic_id):
+def update_mechanic(logged_in_mechanic_id, mechanic_id):
     mechanic = db.session.get(Mechanic, mechanic_id)
     
     if not mechanic:
         return jsonify({"error": "Mechanic not found."}), 404
+    
+    if int(logged_in_mechanic_id) != mechanic_id:
+        return jsonify({"error": "You can only update your own mechanic profile."}), 403
     
     try:
         mechanic_data = mechanic_schema.load(request.json)
@@ -97,11 +124,15 @@ def update_mechanic(mechanic_id):
 
 # DELETE SPECIFIC MECHANIC
 @mechanics_bp.route("/<int:mechanic_id>", methods=['DELETE'])
-def delete_mechanic(mechanic_id):
+@mechanic_token_required
+def delete_mechanic(logged_in_mechanic_id, mechanic_id):
     mechanic = db.session.get(Mechanic, mechanic_id)
     
     if not mechanic:
         return jsonify({"error": "Mechanic not found."}), 404
+    
+    if int(logged_in_mechanic_id) != mechanic_id:
+        return jsonify({"error": "You can only delete your own mechanic profile."}), 403
     
     db.session.delete(mechanic)
     db.session.commit()

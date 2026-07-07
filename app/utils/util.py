@@ -11,10 +11,22 @@ def encode_token(customer_id): # using unique pieces of info to make our tokens 
     payload = {
         'exp': datetime.now(timezone.utc) + timedelta(days=0,hours=1), # setting the expiration time to an hour past now
         'iat': datetime.now(timezone.utc), # issued at time
-        'sub': str(customer_id) # (subject) this needs to be a string or the token will be malformed and won't be able to be decoded (hashing essentially means to scrable)
+        'sub': str(customer_id), # (subject) this needs to be a string or the token will be malformed and won't be able to be decoded (hashing essentially means to scrable)
+        'token_type': 'customer'
     }
     
     token = jwt.encode(payload, SECRET_KEY, algorithm='HS256') # HS256 is a hashing algorithm to encode the token.  SECRET_KEY is a key specific to your application used to "sign" tokens. When validating tokens we look for this signature to ensure that the token is authentic. This prevents forgery of tokens.
+    return token
+
+def encode_mechanic_token(mechanic_id):
+    payload = {
+        'exp': datetime.now(timezone.utc) + timedelta(days=0,hours=1),
+        'iat': datetime.now(timezone.utc),
+        'sub': str(mechanic_id),
+        'token_type': 'mechanic'
+    }
+    
+    token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
     return token
 
 # Note: When creating the payload it is import to follow the same naming convention for the dictionary keys "exp", "iat", "sub". Not only are these keys apart of standard token naming convention, but some of the built-in token validators require these as well and changing them can lead to errors.
@@ -35,6 +47,8 @@ def token_required(f):
             try:
                 # Decode the token using the same secret key that was used to encode it
                 data = jwt.decode(token, SECRET_KEY, algorithms=['HS256']) # When we decode the token it produces the same payload that was used to encode the token, including exp, iat, and sub
+                if data.get('token_type') != 'customer':
+                    return jsonify({'message': 'Invalid customer token!'}), 401
                 customer_id = data['sub'] # Fetch the customer's id (Accessing sub from the decoded data returns the user_id)
                 
             except jose.exceptions.ExpiredSignatureError:
@@ -46,5 +60,32 @@ def token_required(f):
             return f(customer_id, *args, **kwargs)
         else:
             return jsonify({'message': 'You must be logged in to access this.'}), 400
+    
+    return decorated
+
+def mechanic_token_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        token = None
+        if 'Authorization' in request.headers:
+            token = request.headers['Authorization'].split(" ")[1]
+            
+            if not token:
+                return jsonify({'message': 'Token is missing!'}), 401
+            
+            try:
+                data = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
+                if data.get('token_type') != 'mechanic':
+                    return jsonify({'message': 'Invalid mechanic token!'}), 401
+                mechanic_id = data['sub']
+                
+            except jose.exceptions.ExpiredSignatureError:
+                return jsonify({'message': 'Token has expired'}), 401
+            except jose.exceptions.JWTError:
+                return jsonify({'message': 'Invalid token!'}), 401
+            
+            return f(mechanic_id, *args, **kwargs)
+        else:
+            return jsonify({'message': 'You must be logged in as a mechanic to access this.'}), 400
     
     return decorated
