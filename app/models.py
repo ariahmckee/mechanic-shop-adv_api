@@ -48,6 +48,7 @@ class Ticket(Base):
     
     customer: Mapped['Customer'] = db.relationship(back_populates='tickets')   # <---- I think this needs to be 'tickets' to match the relationship attribute in Customer class(?) (lesson had it as singular here)
     mechanics: Mapped[List['Mechanic']] = db.relationship(secondary=ticket_mechanic, back_populates='tickets')
+    inventory_items: Mapped[List['TicketInventory']] = db.relationship(back_populates='ticket', cascade="all, delete-orphan")
     
 class Mechanic(Base):
     __tablename__ = 'mechanics'
@@ -67,3 +68,16 @@ class Inventory(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(db.String(255), nullable=False)
     price: Mapped[float] = mapped_column(nullable=False)
+    
+    ticket_items: Mapped[List['TicketInventory']] = db.relationship(back_populates='inventory')
+
+class TicketInventory(Base):
+    __tablename__ = 'ticket_inventory'
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticket_id: Mapped[int] = mapped_column(db.ForeignKey('tickets.id'), nullable=False)
+    inventory_id: Mapped[int] = mapped_column(db.ForeignKey('inventory.id'), nullable=False)
+    quantity: Mapped[int] = mapped_column(nullable=False, default=1)
+    
+    ticket: Mapped['Ticket'] = db.relationship(back_populates='inventory_items')
+    inventory: Mapped['Inventory'] = db.relationship(back_populates='ticket_items')

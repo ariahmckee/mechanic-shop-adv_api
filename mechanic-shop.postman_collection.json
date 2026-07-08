@@ -732,6 +732,50 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Add Inventory Part to Ticket",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/tickets/1/add-part/1",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "tickets",
+                "1",
+                "add-part",
+                "1"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

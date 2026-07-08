@@ -1,11 +1,11 @@
 from sqlalchemy import select
 from flask import jsonify, request
 from marshmallow import ValidationError
-from app.models import Customer, Mechanic, Ticket, db
+from app.models import Customer, Inventory, Mechanic, Ticket, TicketInventory, db
 from app.extensions import limiter, cache
-from .schemas import ticket_schema, tickets_schema, return_ticket_schema, edit_ticket_schema
+from .schemas import ticket_schema, tickets_schema, return_ticket_schema, edit_ticket_schema, add_part_schema
 from . import tickets_bp
-from app.utils.util import token_required
+from app.utils.util import mechanic_token_required, token_required
 
 # CREATE NEW SERVICE TICKET
 @tickets_bp.route("/", methods=['POST'])
@@ -68,6 +68,44 @@ def edit_ticket(ticket_id):
             
     db.session.commit()
     return return_ticket_schema.jsonify(ticket)
+
+# ADD INVENTORY PART TO TICKET
+@tickets_bp.route("/<int:ticket_id>/add-part/<int:inventory_id>", methods=['PUT'])
+@mechanic_token_required
+@limiter.limit("30 per hour")
+def add_part_to_ticket(logged_in_mechanic_id, ticket_id, inventory_id):
+    try:
+        part_data = add_part_schema.load(request.get_json() or {})
+    except ValidationError as e:
+        return jsonify(e.messages), 400
+    
+    ticket = db.session.get(Ticket, ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found."}), 404
+    
+    inventory_part = db.session.get(Inventory, inventory_id)
+    if not inventory_part:
+        return jsonify({"error": "Inventory part not found."}), 404
+    
+    query = select(TicketInventory).where(
+        TicketInventory.ticket_id == ticket_id,
+        TicketInventory.inventory_id == inventory_id
+    )
+    ticket_inventory = db.session.execute(query).scalars().first()
+    
+    if ticket_inventory:
+        ticket_inventory.quantity += part_data['quantity']
+    else:
+        ticket_inventory = TicketInventory(
+            ticket_id=ticket_id,
+            inventory_id=inventory_id,
+            quantity=part_data['quantity']
+        )
+        db.session.add(ticket_inventory)
+    
+    db.session.commit()
+    return return_ticket_schema.jsonify(ticket), 200
+
 # GET SPECIFIC TICKET
 @tickets_bp.route("/<int:ticket_id>", methods=['GET'])
 @limiter.limit("60 per hour")
