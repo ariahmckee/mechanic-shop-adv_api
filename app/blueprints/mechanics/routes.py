@@ -9,6 +9,7 @@ from app.utils.util import encode_mechanic_token, mechanic_token_required
 
 # MECHANIC LOGIN
 @mechanics_bp.route("/login", methods=['POST'])
+@limiter.limit("10 per minute") # probably look to tighten for production
 def login():
     try:
         credentials = mechanic_login_schema.load(request.get_json() or {})
@@ -37,9 +38,7 @@ def login():
 @limiter.limit("3 per hour")
 def create_mechanic():
     try:
-        # mechanic_schema.load(request.json) handles deserialization and validation of incoming data.
         mechanic_data = mechanic_schema.load(request.json)
-    # If validation fails, a ValidationError is raised and handled with a 400 response.
     except ValidationError as e:
         return jsonify(e.messages), 400
     
@@ -61,7 +60,6 @@ def create_mechanic():
 # GET ALL MECHANICS
 @mechanics_bp.route("/", methods=['GET'])
 @limiter.limit("50 per hour")
-# @cache.cached(timeout=60) <------ Removing after adding pagination
 def get_mechanics():
     
     try:
@@ -149,7 +147,7 @@ def experienced_mechanics():
     
     return mechanics_schema.jsonify(mechanics)
     
-# SEACH FOR MECHANICS
+# SEARCH FOR MECHANICS
 @mechanics_bp.route("/search", methods=['GET'])
 def search_mechanic():
     name = request.args.get("name")

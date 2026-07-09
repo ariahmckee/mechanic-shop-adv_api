@@ -12,7 +12,7 @@ from . import inventory_bp
 @inventory_bp.route("/", methods=['POST'])
 @mechanic_token_required
 @limiter.limit("30 per hour")
-def create_inventory(logged_in_mechanic_id):
+def create_inventory(_logged_in_mechanic_id): # leading underscore added to logged_in_mechanic_id to signify that it's required by the call pattern, but intentionally unused here (handled by @mechanic_token_required)
     try:
         inventory_data = inventory_schema.load(request.json)
     except ValidationError as e:
@@ -52,7 +52,7 @@ def get_inventory_part(inventory_id):
 @inventory_bp.route("/<int:inventory_id>", methods=['PUT'])
 @mechanic_token_required
 @limiter.limit("30 per hour")
-def update_inventory(logged_in_mechanic_id, inventory_id):
+def update_inventory(_logged_in_mechanic_id, inventory_id): # leading underscore added to logged_in_mechanic_id to signify that it's required by the call pattern, but intentionally unused here (handled by @mechanic_token_required)
     inventory_part = db.session.get(Inventory, inventory_id)
     
     if not inventory_part:
@@ -74,7 +74,7 @@ def update_inventory(logged_in_mechanic_id, inventory_id):
 @inventory_bp.route("/<int:inventory_id>", methods=['DELETE'])
 @mechanic_token_required
 @limiter.limit("20 per hour")
-def delete_inventory(logged_in_mechanic_id, inventory_id):
+def delete_inventory(_logged_in_mechanic_id, inventory_id): # leading underscore added to logged_in_mechanic_id to signify that it's required by the call pattern, but intentionally unused here (handled by @mechanic_token_required)
     inventory_part = db.session.get(Inventory, inventory_id)
     
     if not inventory_part:

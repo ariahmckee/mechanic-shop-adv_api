@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "a3ca57be-aa0e-4065-afe3-0d12b046f2d5",
-    "name": "mechanic-shop",
+    "_postman_id": "44bb493a-e62f-4466-b4c0-fef5d9b481af",
+    "name": "mechanic-shop 2",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "54970807",
-    "_collection_link": "https://go.postman.co/collection/54970807-a3ca57be-aa0e-4065-afe3-0d12b046f2d5?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/54970807-44bb493a-e62f-4466-b4c0-fef5d9b481af?source=collection_link"
   },
   "item": [
     {
@@ -22,7 +22,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"dude@email.com\",\n    \"name\": \"Duder\",   \n    \"phone\": \"1234567890\"\n}"
+              "raw": "{\n    \"email\": \"dude7@email.com\",\n    \"name\": \"Duder's Cousin\",   \n    \"phone\": \"1234567899\",\n    \"password\": \"1234\"\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/customers",
@@ -164,7 +164,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"dude6@email.com\",\n    \"password\": \"1234\"\n}"
+              "raw": "{\n    \"email\": \"dude7@email.com\",\n    \"password\": \"1234\"\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/customers/login",
@@ -242,7 +242,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"greasey@email.com\",\n    \"name\": \"Metzger\",\n    \"phone\": 1111111110,\n    \"password\": \"1234\",\n    \"salary\": 10\n}"
+              "raw": "{\n    \"email\": \"greasey3@email.com\",\n    \"name\": \"Metzger's Aunt\",\n    \"phone\": 1111111119,\n    \"password\": \"1234\",\n    \"salary\": 10\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/mechanics",
@@ -273,7 +273,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"greasey@email.com\",\n    \"password\": \"1234\"\n}"
+              "raw": "{\n    \"email\": \"greasey3@email.com\",\n    \"password\": \"1234\"\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/mechanics/login",
@@ -384,10 +384,10 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"monkeywrench@email.com\",\n    \"name\": \"Gino\",\n    \"phone\": 1111111111,\n    \"password\": \"1234\",\n    \"salary\": 1.0\n}"
+              "raw": "{\n    \"email\": \"greasey3@email.com\",\n    \"id\": 5,\n    \"name\": \"Metzger's Aunt\",\n    \"phone\": 1111111119,\n    \"salary\": 100.0,\n    \"password\": \"1234\"\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/mechanics/2",
+              "raw": "http://127.0.0.1:5000/mechanics/5",
               "protocol": "http",
               "host": [
                 "127",
@@ -398,7 +398,7 @@
               "port": "5000",
               "path": [
                 "mechanics",
-                "2"
+                "5"
               ]
             }
           },
@@ -429,7 +429,7 @@
               "raw": ""
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/mechanics/3",
+              "raw": "http://127.0.0.1:5000/mechanics/5",
               "protocol": "http",
               "host": [
                 "127",
@@ -440,7 +440,7 @@
               "port": "5000",
               "path": [
                 "mechanics",
-                "3"
+                "5"
               ]
             }
           },
@@ -527,7 +527,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"ticket_date\": \"1900-10-10\",\n    \"ticket_desc\": \"Added NOS to the chair recline motor\",\n    \"vin\": \"ABCDEFGHIJKL1234567890\",\n    \"customer_id\": 1\n}"
+              "raw": "{\n    \"ticket_date\": \"1900-10-10\",\n    \"ticket_desc\": \"Sunroof System Overhaul - 100K mi.\",\n    \"vin\": \"ABCDEFGHIJKL1234567899\",\n    \"customer_id\": 6\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/tickets",
@@ -564,7 +564,7 @@
               "raw": ""
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/tickets/1",
+              "raw": "http://127.0.0.1:5000/tickets/9",
               "protocol": "http",
               "host": [
                 "127",
@@ -575,7 +575,7 @@
               "port": "5000",
               "path": [
                 "tickets",
-                "1"
+                "9"
               ]
             }
           },
@@ -593,7 +593,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"ticket_date\": \"2026-10-11\",\n    \"ticket_desc\": \"Removed the Flubber-injection\",\n    \"vin\": \"ZZZZZZZZZZZ99999999991\",\n    \"customer_id\": 2\n}"
+              "raw": "{\n    \"ticket_date\": \"2026-10-11\",\n    \"ticket_desc\": \"Removed the Flubber-injection\",\n    \"vin\": \"ZZZZZZZZZZZ99999999991\",\n    \"customer_id\": 1\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/tickets/2",
@@ -616,6 +616,16 @@
         {
           "name": "Delete Ticket by ID",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
             "header": [
               {
@@ -628,7 +638,7 @@
               "raw": ""
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/tickets/4",
+              "raw": "http://127.0.0.1:5000/tickets/9",
               "protocol": "http",
               "host": [
                 "127",
@@ -639,7 +649,7 @@
               "port": "5000",
               "path": [
                 "tickets",
-                "4"
+                "9"
               ]
             }
           },
@@ -715,7 +725,7 @@
               "raw": "{\n    \"add_ids\": [3],\n    \"remove_ids\": [1]\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/tickets/1/edit",
+              "raw": "http://127.0.0.1:5000/tickets/8/edit",
               "protocol": "http",
               "host": [
                 "127",
@@ -726,7 +736,7 @@
               "port": "5000",
               "path": [
                 "tickets",
-                "1",
+                "8",
                 "edit"
               ]
             }
@@ -755,10 +765,10 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"quantity\": 2\n}"
+              "raw": "{\n    \"quantity\": 20\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/tickets/1/add-part/1",
+              "raw": "http://127.0.0.1:5000/tickets/9/add-part/5",
               "protocol": "http",
               "host": [
                 "127",
@@ -769,9 +779,9 @@
               "port": "5000",
               "path": [
                 "tickets",
-                "1",
+                "9",
                 "add-part",
-                "1"
+                "5"
               ]
             }
           },
@@ -804,7 +814,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Oil Filter\",\n    \"price\": 12.5\n}"
+              "raw": "{\n    \"name\": \"Exhaust crank-shaft\",\n    \"price\": 1.5\n}"
             },
             "url": {
               "raw": "http://127.0.0.1:5000/inventory",
@@ -833,10 +843,6 @@
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
               "raw": "http://127.0.0.1:5000/inventory",
               "protocol": "http",
@@ -864,10 +870,6 @@
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
               "raw": "http://127.0.0.1:5000/inventory/1",
               "protocol": "http",
@@ -908,10 +910,10 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Premium Oil Filter\",\n    \"price\": 15.75\n}"
+              "raw": "{\n    \"name\": \"Flubber de-filterator\",\n    \"price\": 150000.79\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/inventory/1",
+              "raw": "http://127.0.0.1:5000/inventory/4",
               "protocol": "http",
               "host": [
                 "127",
@@ -922,7 +924,7 @@
               "port": "5000",
               "path": [
                 "inventory",
-                "1"
+                "4"
               ]
             }
           },
@@ -953,7 +955,7 @@
               "raw": ""
             },
             "url": {
-              "raw": "http://127.0.0.1:5000/inventory/1",
+              "raw": "http://127.0.0.1:5000/inventory/5",
               "protocol": "http",
               "host": [
                 "127",
@@ -964,7 +966,7 @@
               "port": "5000",
               "path": [
                 "inventory",
-                "1"
+                "5"
               ]
             }
           },

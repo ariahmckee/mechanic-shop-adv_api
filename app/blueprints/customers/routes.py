@@ -1,4 +1,3 @@
-import json
 from sqlalchemy import select
 from flask import jsonify, request
 from marshmallow import ValidationError
@@ -10,6 +9,7 @@ from app.utils.util import encode_token, token_required
 
 # CUSTOMER LOGIN
 @customers_bp.route("/login", methods=['POST'])
+@limiter.limit("10 per minute") # probably look to tighten for production
 def login():
     try:
         credentials = login_schema.load(request.get_json() or {})
@@ -39,7 +39,6 @@ def login():
 @limiter.limit("30 per hour") # Presumably this is an internal system, so maybe danger of DDOS attack isn't as siginificant, but, for the lesson, adding as if these were public facing
 def create_customer():
     try:
-        # customer_schema.load(request.json) handles deserialization and validation of incoming data.
         customer_data = customer_schema.load(request.json)
     # If validation fails, a ValidationError is raised and handled with a 400 response.
     except ValidationError as e:
@@ -52,7 +51,6 @@ def create_customer():
         return jsonify({"error": "Email already associated with an account."}), 400
     
     # If the email in not in use, a new customer is created, saved to the database, and returned as JSON.
-    # I may need new_customer in the form: new_customer = Customer(name=customer_data[ 'name'], email=customer_data['email'], DOB=customer_data['DOB'], password=customer_data['password']), but note that this is from Dylan's example in the lesson, using Member, so we won't have all the same stuff
     new_customer = Customer(**customer_data)
     db.session.add(new_customer)
     db.session.commit()
@@ -61,7 +59,6 @@ def create_customer():
 # GET ALL CUSTOMERS
 @customers_bp.route("/", methods=['GET'])
 @limiter.limit("50 per hour")
-# @cache.cached(timeout=60) <------ Removing after adding pagination
 def get_customers(): 
     try:
         page = int(request.args.get('page', 1))
@@ -110,18 +107,11 @@ def update_customer(customer_id):
     return customer_schema.jsonify(customer), 200
 
 # DELETE SPECIFIC CUSTOMER
-# @customers_bp.route("/<int:customer_id>", methods=['DELETE'])
-# Notice the change to the endpoint. It is no longer a dynamic route that has /<int:user_id> attached, this is because we get the users id from the token, and @token_required passes that id to delete_user().  Also, if we left it as accessed by the customer id, someone could bypass authentication and just delete customers from /<int:customer_id>
 @customers_bp.route('/', methods=['DELETE'])
-# I think there's no need for limiting here because, once a record is deleted, there should be no harm in multiple requests(?)
 @token_required
 def delete_customer(customer_id): # recieving customer_id from the token
     query = select(Customer).where(Customer.id == customer_id)
-    # customer = db.session.get(Customer, customer_id) # old version, prior to adding token auth
     customer = db.session.execute(query).scalars().first()
-    
-    # if not customer: # old version, prior to adding token auth
-    #     return jsonify({"error": "Customer not found."}), 404
     
     db.session.delete(customer)
     db.session.commit()

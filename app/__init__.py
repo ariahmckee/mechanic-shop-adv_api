@@ -1,5 +1,4 @@
 from flask import Flask
-from app.blueprints import mechanics, tickets, customers, inventory
 from .extensions import ma, limiter, cache
 from .models import db
 from .blueprints.customers import customers_bp

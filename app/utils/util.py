@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta, timezone
-import json
 from jose import jwt
 import jose
 from functools import wraps

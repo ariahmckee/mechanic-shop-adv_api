@@ -12,9 +12,7 @@ from app.utils.util import mechanic_token_required, token_required
 @limiter.limit("30 per hour")
 def create_ticket():
     try:
-        # ticket_schema.load(request.json) handles deserialization and validation of incoming data.
         ticket_data = ticket_schema.load(request.json)
-    # If validation fails, a ValidationError is raised and handled with a 400 response.
     except ValidationError as e:
         return jsonify(e.messages), 400
     
@@ -73,7 +71,7 @@ def edit_ticket(ticket_id):
 @tickets_bp.route("/<int:ticket_id>/add-part/<int:inventory_id>", methods=['PUT'])
 @mechanic_token_required
 @limiter.limit("30 per hour")
-def add_part_to_ticket(logged_in_mechanic_id, ticket_id, inventory_id):
+def add_part_to_ticket(_logged_in_mechanic_id, ticket_id, inventory_id): # leading underscore added to logged_in_mechanic_id to signify that it's required by the call pattern, but intentionally unused here (handled by @mechanic_token_required)
     try:
         part_data = add_part_schema.load(request.get_json() or {})
     except ValidationError as e:
@@ -141,10 +139,11 @@ def update_ticket(ticket_id):
     db.session.commit()
     return ticket_schema.jsonify(ticket), 200
 
-# DELETE SPECIFIC TICKET <---assignment is saying you don't need to delete a service ticket, becuase "why would you want to, you always want to retain service tickets, but you could've created a wrong one that needs to be deleted (I can see many reasons to need to delete a ticket, so leaving this in here)"
+# DELETE SPECIFIC TICKET <---assignment is saying you don't need to delete a service ticket, becuase "why would you want to, you always want to retain service tickets, but you could've created a wrong one that needs to be deleted (I can see many legitimate reasons to need to delete a ticket, so leaving this in here)"
 @tickets_bp.route("/<int:ticket_id>", methods=['DELETE'])
+@mechanic_token_required
 @limiter.limit("20 per hour")
-def delete_ticket(ticket_id):
+def delete_ticket(_logged_in_mechanic_id, ticket_id): # leading underscore added to logged_in_mechanic_id to signify that it's required by the call pattern, but intentionally unused here (handled by @mechanic_token_required)
     ticket = db.session.get(Ticket, ticket_id)
     
     if not ticket:

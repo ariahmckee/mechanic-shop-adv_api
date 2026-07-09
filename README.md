@@ -1,12 +1,17 @@
 # Mechanic Shop API
 
-Flask REST API for a mechanic shop service system. The app uses the application factory pattern, SQLAlchemy models, Marshmallow schemas, and separate blueprints for customers, mechanics, and service tickets (tickets).
+Flask REST API for a mechanic shop service system. The app uses SQLAlchemy models, Marshmallow schemas, rate limiting, caching, token authentication, and separate blueprints for customers, mechanics, tickets, and inventory.
 
 ## Features
 
-- Customer, mechanic, and ticket CRUD routes
-- Mechanic assignment and removal for tickets through the `ticket_mechanic` junction table
-- Ticket responses with assigned `mechanic_ids`
+- Customer, mechanic, ticket, and inventory CRUD routes
+- Customer login with JWT access to the customer's own tickets
+- Mechanic login with mechanic-only JWT access for protected mechanic and inventory actions
+- Rate limiting on selected routes plus default app-wide rate limits
+- Cached read routes with Flask-Caching
+- Ticket mechanic assignment through `PUT /tickets/<ticket_id>/edit`
+- Inventory parts connected to tickets through a quantity-aware `ticket_inventory` model
+- Postman collection included for route testing
 
 ## Tech Stack
 
@@ -14,7 +19,9 @@ Flask REST API for a mechanic shop service system. The app uses the application 
 - Flask
 - Flask-SQLAlchemy
 - Flask-Marshmallow
-- Marshmallow-SQLAlchemy
+- Flask-Limiter
+- Flask-Caching
+- python-jose
 - MySQL Connector/Python
 - MySQL
 
@@ -24,14 +31,18 @@ Flask REST API for a mechanic shop service system. The app uses the application 
 app/
   blueprints/
     customers/
+    inventory/
     mechanics/
     tickets/
+  utils/
+    util.py
   __init__.py
   extensions.py
   models.py
 app.py
 config.py
 requirements.txt
+mechanic-shop.postman_collection.json
 ```
 
 ## Setup
@@ -46,7 +57,7 @@ source venv/bin/activate
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Create the MySQL database:
@@ -55,7 +66,7 @@ Create the MySQL database:
 CREATE DATABASE mechanic_db;
 ```
 
-Update the database URI in `config.py` to agree with your local MySQL password, host, and database.
+Update the database URI in `config.py` to match your local MySQL username, password, host, and database.
 
 Run the app:
 
@@ -69,6 +80,44 @@ The API runs at:
 http://127.0.0.1:5000
 ```
 
+Note: `db.create_all()` creates missing tables, but it does not update existing table schemas. If you add new columns to an existing local database, update the table manually in MySQL Workbench or recreate the database.
+
+## Authentication
+
+Customer login:
+
+```text
+POST /customers/login
+```
+
+```json
+{
+  "email": "customer@example.com",
+  "password": "1234"
+}
+```
+
+Mechanic login:
+
+```text
+POST /mechanics/login
+```
+
+```json
+{
+  "email": "mechanic@example.com",
+  "password": "1234"
+}
+```
+
+Protected routes use a Bearer token:
+
+```text
+Authorization: Bearer <token>
+```
+
+Customer tokens and mechanic tokens are intentionally separate.
+
 ## Routes
 
 ### Customers
@@ -76,10 +125,11 @@ http://127.0.0.1:5000
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/customers/` | Create a customer |
-| GET | `/customers/` | Get all customers |
+| POST | `/customers/login` | Log in a customer |
+| GET | `/customers/?page=1&per_page=10` | Get paginated customers |
 | GET | `/customers/<customer_id>` | Get one customer |
-| PUT | `/customers/<customer_id>` | Update a customer |
-| DELETE | `/customers/<customer_id>` | Delete a customer |
+| PUT | `/customers/` | Update logged-in customer |
+| DELETE | `/customers/` | Delete logged-in customer |
 
 Example customer payload:
 
@@ -87,7 +137,8 @@ Example customer payload:
 {
   "name": "Ada Lovelace",
   "email": "ada@example.com",
-  "phone": 1112223333
+  "phone": 1112223333,
+  "password": "1234"
 }
 ```
 
@@ -96,10 +147,13 @@ Example customer payload:
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/mechanics/` | Create a mechanic |
+| POST | `/mechanics/login` | Log in a mechanic |
 | GET | `/mechanics/` | Get all mechanics |
 | GET | `/mechanics/<mechanic_id>` | Get one mechanic |
-| PUT | `/mechanics/<mechanic_id>` | Update a mechanic |
-| DELETE | `/mechanics/<mechanic_id>` | Delete a mechanic |
+| PUT | `/mechanics/<mechanic_id>` | Update logged-in mechanic |
+| DELETE | `/mechanics/<mechanic_id>` | Delete logged-in mechanic |
+| GET | `/mechanics/experience` | Get mechanics ordered by tickets worked |
+| GET | `/mechanics/search?name=<name>` | Search mechanics by name |
 
 Example mechanic payload:
 
@@ -108,6 +162,7 @@ Example mechanic payload:
   "name": "Gino Jet",
   "email": "gjet@example.com",
   "phone": 2223334444,
+  "password": "1234",
   "salary": 90000
 }
 ```
@@ -117,12 +172,12 @@ Example mechanic payload:
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/tickets/` | Create a ticket |
-| GET | `/tickets/` | Get all tickets |
+| GET | `/tickets/my-tickets` | Get tickets for the logged-in customer |
 | GET | `/tickets/<ticket_id>` | Get one ticket |
 | PUT | `/tickets/<ticket_id>` | Update a ticket |
 | DELETE | `/tickets/<ticket_id>` | Delete a ticket |
-| PUT | `/tickets/<ticket_id>/assign-mechanic/<mechanic_id>` | Assign a mechanic to a ticket |
-| PUT | `/tickets/<ticket_id>/remove-mechanic/<mechanic_id>` | Remove a mechanic from a ticket |
+| PUT | `/tickets/<ticket_id>/edit` | Add and remove mechanics on a ticket |
+| PUT | `/tickets/<ticket_id>/add-part/<inventory_id>` | Add an inventory part to a ticket |
 
 Example ticket payload:
 
@@ -135,6 +190,23 @@ Example ticket payload:
 }
 ```
 
+Example mechanic edit payload:
+
+```json
+{
+  "add_ids": [2, 3],
+  "remove_ids": [1]
+}
+```
+
+Example add-part payload:
+
+```json
+{
+  "quantity": 2
+}
+```
+
 Example ticket response:
 
 ```json
@@ -144,19 +216,46 @@ Example ticket response:
   "ticket_date": "1900-10-10",
   "ticket_desc": "Added NOS to the chair recline motor",
   "customer_id": 1,
-  "mechanic_ids": [1]
+  "mechanic_ids": [2, 3],
+  "inventory_items": [
+    {
+      "inventory_id": 1,
+      "name": "NOS",
+      "price": 12.5,
+      "quantity": 2
+    }
+  ]
 }
 ```
 
-The assign and remove mechanic routes do not require a request body.
+### Inventory
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/inventory/` | Create an inventory part |
+| GET | `/inventory/` | Get all inventory parts |
+| GET | `/inventory/<inventory_id>` | Get one inventory part |
+| PUT | `/inventory/<inventory_id>` | Update an inventory part |
+| DELETE | `/inventory/<inventory_id>` | Delete an inventory part |
+
+Example inventory payload:
+
+```json
+{
+  "name": "NOS",
+  "price": 12.5
+}
+```
+
+Inventory create, update, and delete routes require a mechanic Bearer token.
 
 ## Postman
 
-Each route can be tested in Postman using the provided Postman collection file.
+Use `mechanic-shop.postman_collection.json` to test the API routes. For protected routes, first run the relevant login request, then paste the returned token into the request's Bearer Token auth field.
 
 ## Notes
 
 - `customer_id` is required when creating or updating a ticket.
-- Mechanic email and phone values must be unique.
-- Customer email and phone values must be unique.
-- `mechanic_ids` is returned in ticket responses and is managed through the assign/remove mechanic routes.
+- Mechanic and customer email and phone values must be unique.
+- `mechanic_ids` is returned in ticket responses and can be managed through `/tickets/<ticket_id>/edit`.
+- `inventory_items` is returned in ticket responses and can be managed through `/tickets/<ticket_id>/add-part/<inventory_id>`.

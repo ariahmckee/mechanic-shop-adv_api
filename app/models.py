@@ -1,5 +1,4 @@
 from flask_sqlalchemy import SQLAlchemy
-# from rich.prompt import password # <-- not sure what this one was, but it wasn't able to import it when I ran the file, and I don't remember adding it (verify where this came from)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from datetime import date
 from typing import List
@@ -12,10 +11,6 @@ class Base(DeclarativeBase):
 db = SQLAlchemy(model_class = Base)
 
 
-# # Clear the table for a fresh start
-# with app.app_context():
-#     db.clear_all()
-
 class Customer(Base):
     __tablename__ = 'customers'
     
@@ -25,8 +20,6 @@ class Customer(Base):
     phone: Mapped[int] = mapped_column(nullable=False, unique=True)
     password: Mapped[str] = mapped_column(db.String(100), nullable=False)
     
-    
-    # tickets: Mapped[List['Ticket']] = db.relationship(back_populates='customer')
     tickets: Mapped[List['Ticket']] = db.relationship(back_populates='customer', cascade="all, delete")
 
 ticket_mechanic = db.Table(
@@ -43,10 +36,9 @@ class Ticket(Base):
     vin: Mapped[str] = mapped_column(db.String(255),nullable=False)
     ticket_date: Mapped[date] = mapped_column(db.Date)
     ticket_desc: Mapped[str]= mapped_column(db.String(255),nullable=False)
-    # customer_id: Mapped[int] = mapped_column(db.ForeignKey('customers.id'))
     customer_id: Mapped[int] = mapped_column(db.ForeignKey('customers.id'), nullable=False)
     
-    customer: Mapped['Customer'] = db.relationship(back_populates='tickets')   # <---- I think this needs to be 'tickets' to match the relationship attribute in Customer class(?) (lesson had it as singular here)
+    customer: Mapped['Customer'] = db.relationship(back_populates='tickets')   
     mechanics: Mapped[List['Mechanic']] = db.relationship(secondary=ticket_mechanic, back_populates='tickets')
     inventory_items: Mapped[List['TicketInventory']] = db.relationship(back_populates='ticket', cascade="all, delete-orphan")
     
@@ -69,7 +61,7 @@ class Inventory(Base):
     name: Mapped[str] = mapped_column(db.String(255), nullable=False)
     price: Mapped[float] = mapped_column(nullable=False)
     
-    ticket_items: Mapped[List['TicketInventory']] = db.relationship(back_populates='inventory')
+    ticket_items: Mapped[List['TicketInventory']] = db.relationship(back_populates='inventory', cascade="all, delete-orphan")
 
 class TicketInventory(Base):
     __tablename__ = 'ticket_inventory'
