@@ -33,15 +33,15 @@ def encode_mechanic_token(mechanic_id):
 def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs): # arguments, key word arguments
-        token = None
         # Look for the token in the Authorization header (We ensure that the user is making a request with the 'Authorization' field in the request headers)
-        if 'Authorization' in request.headers:
-            # The token is extracted from the Authorization header ([Bearer, <token>]), we don't need "Bearer," so we index into it to strip that off.
-            token = request.headers['Authorization'].split(" ")[1]
-            
-            # If no token is found, a 401 (Unauthorized) response is returned.
-            if not token:
-                return jsonify({'message': 'Token is missing!'}), 401
+        authorization = request.headers.get('Authorization')
+        if authorization:
+            # A valid authorization header must contain exactly "Bearer <token>".
+            parts = authorization.split()
+            if len(parts) != 2 or parts[0].lower() != 'bearer' or not parts[1]:
+                return jsonify({'message': 'Authorization header must be Bearer <token>.'}), 401
+
+            token = parts[1]
             
             try:
                 # Decode the token using the same secret key that was used to encode it
@@ -65,12 +65,13 @@ def token_required(f):
 def mechanic_token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = None
-        if 'Authorization' in request.headers:
-            token = request.headers['Authorization'].split(" ")[1]
-            
-            if not token:
-                return jsonify({'message': 'Token is missing!'}), 401
+        authorization = request.headers.get('Authorization')
+        if authorization:
+            parts = authorization.split()
+            if len(parts) != 2 or parts[0].lower() != 'bearer' or not parts[1]:
+                return jsonify({'message': 'Authorization header must be Bearer <token>.'}), 401
+
+            token = parts[1]
             
             try:
                 data = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])

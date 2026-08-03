@@ -66,7 +66,15 @@ Create the MySQL database:
 CREATE DATABASE mechanic_db;
 ```
 
-Update the database URI in `config.py` to match your local MySQL username, password, host, and database.
+Before running the app, replace the placeholder database URI in `config.py` with your local MySQL username, password, host, and database name. The committed placeholder is not a working connection string, so the application will not start successfully until it is updated.
+
+For example:
+
+```python
+SQLALCHEMY_DATABASE_URI = "mysql+mysqlconnector://root:your_password@localhost/mechanic_db"
+```
+
+Do not commit your real database password to source control.
 
 Run the app:
 
